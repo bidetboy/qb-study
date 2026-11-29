@@ -1,26 +1,28 @@
 // Entry point: router + deck management, card editor, and study (review) screen.
-import { h, $, $$, toast, confirmDialog, promptDialog, download, fmtDate, modal } from './util.js?v=a368a4df';
+import { h, $, $$, toast, confirmDialog, promptDialog, download, fmtDate, modal } from './util.js?v=cd920e85';
 import {
   db, loadDb, save, flush, replaceDb, createDeck, getDeck, deleteDeck, addNote, updateNote, deleteNote, getNote,
   deckIdsOf, notesInDeck, addNotesToDecks, removeNoteFromDeck, resetDeckProgress, extendNewToday,
   deckCounts, nextCard, nextDueTime, gradeCard, undoGrade, reviewsToday, storageMode,
   resetDb, refreshFromCloud, hasUnsaved,
-} from './store.js?v=a368a4df';
+} from './store.js?v=cd920e85';
 import {
   authEnabled, currentUser, signIn, signUp, signOut, usernameOf, changePassword,
   generateRecoveryCode, setRecoveryCode, hasRecoveryCode, resetPassword,
-} from './auth.js?v=a368a4df';
-import { renderCloze, stripCloze, clozeNumbers, wrapSelection, clozeKeyHandler } from './cloze.js?v=a368a4df';
-import { previewLabels, fmtSpan } from './srs.js?v=a368a4df';
-import { deckPicker, pickDecks, deckNames } from './convert.js?v=a368a4df';
-import { renderReader } from './reader.js?v=a368a4df';
-import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=a368a4df';
-import { renderPlay } from './multiplayer.js?v=a368a4df';
-import { renderImport } from './importer.js?v=a368a4df';
-import { initThemeToggle } from './theme.js?v=a368a4df';
+} from './auth.js?v=cd920e85';
+import { renderCloze, stripCloze, clozeNumbers, wrapSelection, clozeKeyHandler } from './cloze.js?v=cd920e85';
+import { previewLabels, fmtSpan } from './srs.js?v=cd920e85';
+import { deckPicker, pickDecks, deckNames } from './convert.js?v=cd920e85';
+import { renderReader } from './reader.js?v=cd920e85';
+import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=cd920e85';
+import { renderPlay } from './multiplayer.js?v=cd920e85';
+import { renderImport } from './importer.js?v=cd920e85';
+import { initThemeToggle } from './theme.js?v=cd920e85';
+import { initPwa } from './pwa.js?v=cd920e85';
 
 const main = $('#main');
 initThemeToggle($('#theme-toggle'));
+initPwa($('#install-app'));
 
 /* ================= Decks ================= */
 
@@ -444,6 +446,11 @@ function route() {
   const section = hash.split('/')[1];
   const navKey = ['deck', 'study', 'add', 'edit', 'import'].includes(section) ? 'decks' : section;
   $$('nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#/${navKey}`));
+  // On phones the nav is a sideways-scrolling row: keep the current section in view.
+  const nav = $('nav'), cur = $('nav a.active');
+  if (nav && cur && nav.scrollWidth > nav.clientWidth) {
+    nav.scrollLeft = cur.offsetLeft - nav.offsetLeft - (nav.clientWidth - cur.offsetWidth) / 2;
+  }
 }
 
 document.addEventListener('keydown', (e) => {

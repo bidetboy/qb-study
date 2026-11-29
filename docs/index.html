@@ -2,14 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Quiz bowl practice reader and cloze flashcards.">
+  <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1e1e21" media="(prefers-color-scheme: dark)">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="QB Study">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>QB Study</title>
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔔</text></svg>">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="icon" href="icons/icon-192.png" type="image/png" sizes="192x192">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.webmanifest">
   <script>
     // Apply the saved theme before first paint to avoid a flash.
     try { const t = localStorage.getItem('qbstudy-theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch {}
   </script>
-  <link rel="stylesheet" href="styles.css?v=a368a4df">
+  <link rel="stylesheet" href="styles.css?v=cd920e85">
 </head>
 <body>
   <header class="topbar">
@@ -25,9 +35,10 @@
       <a href="#/stats">Stats</a>
     </nav>
     <div id="user-box" class="user-box"></div>
+    <button id="install-app" class="theme-toggle" type="button" title="Install app" aria-label="Install app" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M5 21h14"/></svg></button>
     <button id="theme-toggle" class="theme-toggle" type="button"></button>
   </header>
   <main id="main"></main>
-  <script type="module" src="js/app.js?v=a368a4df"></script>
+  <script type="module" src="js/app.js?v=cd920e85"></script>
 </body>
 </html>

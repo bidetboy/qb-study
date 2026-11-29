@@ -1,6 +1,6 @@
 // Answer judging: QB Reader's /check-answer, with a local matcher as offline fallback.
-import { sanitizeHtml } from './util.js?v=a368a4df';
-import { api } from './api.js?v=a368a4df';
+import { sanitizeHtml } from './util.js?v=cd920e85';
+import { api } from './api.js?v=cd920e85';
 
 export function normalize(s) {
   return String(s ?? '')

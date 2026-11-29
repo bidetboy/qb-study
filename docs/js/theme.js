@@ -8,7 +8,16 @@ const MOON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 
 const current = () => root.dataset.theme || (media.matches ? 'dark' : 'light');
 
+// Phone status bar / installed-app title bar colour, matched to the top bar.
+const BAR = { light: '#ffffff', dark: '#1e1e21' };
+function paintThemeColor() {
+  for (const m of document.querySelectorAll('meta[name="theme-color"]')) {
+    m.content = root.dataset.theme ? BAR[root.dataset.theme] : (m.media.includes('dark') ? BAR.dark : BAR.light);
+  }
+}
+
 function paint(btn) {
+  paintThemeColor();
   const dark = current() === 'dark';
   btn.innerHTML = dark ? SUN : MOON;
   const label = dark ? 'Switch to light mode' : 'Switch to dark mode';

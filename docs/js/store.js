@@ -1,8 +1,8 @@
 // App state. Persisted to the signed-in user's Supabase row (cloud), the local dev server, or this browser.
-import { uid, toast, todayKey } from './util.js?v=a368a4df';
-import { fetchCloud, pushCloud } from './auth.js?v=a368a4df';
-import { clozeNumbers } from './cloze.js?v=a368a4df';
-import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=a368a4df';
+import { uid, toast, todayKey } from './util.js?v=cd920e85';
+import { fetchCloud, pushCloud } from './auth.js?v=cd920e85';
+import { clozeNumbers } from './cloze.js?v=cd920e85';
+import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=cd920e85';
 
 const LS_KEY = 'qbstudy-db';
 const IDB_NAME = 'qbstudy';
