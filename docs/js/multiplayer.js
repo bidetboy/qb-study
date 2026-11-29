@@ -1,14 +1,14 @@
 // Multiplayer tossup rooms over Supabase Realtime (broadcast + presence) — no database tables.
 // One browser in the room (the host) runs the game and broadcasts the whole room state; everyone
 // else sends it buzzes, answers and chat. If the host leaves, the longest-present player takes over.
-import { h, esc, sanitizeHtml, uid, promptDialog, toast } from './util.js?v=a368a4df';
-import { api, filterParams } from './api.js?v=a368a4df';
-import { db, save, addHistory } from './store.js?v=a368a4df';
-import { authEnabled, currentUser, usernameOf, openChannel, closeChannel } from './auth.js?v=a368a4df';
-import { checkAnswer } from './judge.js?v=a368a4df';
-import { qMeta, saveButton } from './qview.js?v=a368a4df';
-import { filterPanel, filterSummary } from './filters.js?v=a368a4df';
-import { openConverter } from './convert.js?v=a368a4df';
+import { h, esc, sanitizeHtml, uid, promptDialog, toast } from './util.js?v=cd920e85';
+import { api, filterParams } from './api.js?v=cd920e85';
+import { db, save, addHistory } from './store.js?v=cd920e85';
+import { authEnabled, currentUser, usernameOf, openChannel, closeChannel } from './auth.js?v=cd920e85';
+import { checkAnswer } from './judge.js?v=cd920e85';
+import { qMeta, saveButton } from './qview.js?v=cd920e85';
+import { filterPanel, filterSummary } from './filters.js?v=cd920e85';
+import { openConverter } from './convert.js?v=cd920e85';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ANSWER_MS = 10000; // time to answer after buzzing (reset by a prompt)

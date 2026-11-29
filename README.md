@@ -6,7 +6,9 @@ Quiz bowl practice reader plus Anki-style cloze flashcards, built on the [QB Rea
 
 The site in `docs/` is fully static and deploys with GitHub Pages (Settings → Pages → Deploy from branch → `main` / `/docs`). Every push to `main` updates the live site. When accounts are configured, each user's progress is saved to Supabase and syncs across devices; otherwise data is stored in the browser (IndexedDB).
 
-**Cache busting:** after changing anything in `docs/`, run `npm run stamp` before committing. It adds a content-hash `?v=` to every script and stylesheet URL so browsers never mix new and cached files.
+**Cache busting:** after changing anything in `docs/`, run `npm run stamp` before committing. It adds a content-hash `?v=` to every script and stylesheet URL so browsers never mix new and cached files. It also writes that version and the offline file list into `docs/sw.js`, so installed copies of the app pick up the new release.
+
+**Installing on a phone:** QB Study is a Progressive Web App (`docs/manifest.webmanifest`, `docs/sw.js`, icons in `docs/icons/`). On Android/Chrome, use the Install button in the top bar (or the browser menu's *Install app*). On iPhone/iPad, tap Share → *Add to Home Screen*; the Install button shows these steps. The installed app opens full-screen and loads without a connection, though syncing and QB Reader questions still need one.
 
 ## Accounts & sync (Supabase)
 
