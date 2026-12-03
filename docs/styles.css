@@ -318,6 +318,79 @@ body.logged-out .login .linkish { align-self: flex-start; padding: 0; }
 .note-row { display: flex; gap: 12px; align-items: flex-start; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 10px 14px; }
 .note-text { margin-bottom: 6px; line-height: 1.55; }
 
+/* folders inside a deck */
+.crumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; color: var(--muted); }
+.crumbs a { color: var(--muted); border-radius: 6px; padding: 1px 4px; margin: 0 -4px; }
+.crumbs a:hover { color: var(--accent); }
+.crumb-sep { opacity: .6; }
+.deck-head h2 { margin-bottom: 8px; overflow-wrap: anywhere; }
+.folder-icon { font-size: .95em; }
+.section-title { margin: 22px 0 8px; font-size: 1rem; }
+.folders-section .section-title { margin-top: 14px; }
+.folder-hint { margin: 10px 0 0; }
+.folder-list { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.folder-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border); transition: background .1s; }
+.folder-row:last-child { border-bottom: 0; }
+.folder-row:hover { background: var(--surface-2); }
+.folder-check { flex: none; width: 16px; height: 16px; cursor: pointer; }
+.folder-link { display: flex; align-items: baseline; gap: 8px; color: var(--text); min-width: 0; padding: 2px 0; }
+.folder-link:hover { text-decoration: none; }
+.folder-link:hover .folder-name { color: var(--accent); }
+.folder-name { font-weight: 600; overflow-wrap: anywhere; }
+.folder-sub { white-space: nowrap; }
+.folder-counts { display: inline-flex; gap: 10px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.folder-counts span { min-width: 18px; text-align: right; }
+.folder-pick-bar { margin-top: 10px; }
+.drop-on { background: var(--accent-soft) !important; outline: 2px dashed var(--accent); outline-offset: -2px; }
+.crumbs a.drop-on { color: var(--accent); }
+body.dragging-notes .folder-row, body.dragging-notes .crumbs a.crumb { outline: 1px dashed var(--border); outline-offset: -2px; }
+.folder-tag { font-size: .8rem; padding: 0 7px; border-radius: 99px; background: var(--surface-2); color: var(--muted); }
+.folder-tag:hover { color: var(--accent); text-decoration: none; }
+.folder-field { font-size: .95rem; }
+.folder-current { font-weight: 600; overflow-wrap: anywhere; }
+
+/* folder picker */
+.folder-tree { display: flex; flex-direction: column; max-height: 50vh; overflow: auto; border: 1px solid var(--border); border-radius: 8px; padding: 4px; }
+.folder-opt { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; font: inherit; color: var(--text); background: none; border: 0; border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+.folder-opt:hover:not(:disabled) { background: var(--surface-2); }
+.folder-opt.on { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.folder-opt:disabled { opacity: .4; cursor: not-allowed; }
+
+/* card list tools */
+.cards-head { margin-top: 8px; align-items: baseline; }
+.cards-head .section-title { margin-bottom: 4px; }
+.card-toolbar { display: flex; flex-direction: column; gap: 8px; margin: 6px 0 4px; }
+.card-toolbar select.input { width: auto; }
+.deep-toggle { white-space: nowrap; color: var(--muted); }
+.state-bar { flex-wrap: wrap; align-self: flex-start; max-width: 100%; }
+.state-bar .seg { padding: 4px 10px; font-size: .88rem; }
+.seg-count { margin-left: 6px; font-size: .78rem; opacity: .75; font-variant-numeric: tabular-nums; }
+.bulk-sticky { position: sticky; top: var(--topbar-h, 56px); z-index: 5; background: var(--bg); margin: 0 -4px; padding: 0 4px; }
+.bulk-sticky.active { box-shadow: 0 6px 8px -8px rgba(0,0,0,.3); }
+.bulk-sticky .bulk-bar { margin: 6px 0 0; padding: 6px 0; }
+.note-row.selected { border-color: var(--accent); background: color-mix(in srgb, var(--accent-soft) 45%, var(--surface)); }
+.note-row[draggable="true"] { cursor: grab; }
+.note-row[draggable="true"]:active { cursor: grabbing; }
+.note-text.clickable { cursor: pointer; }
+.note-actions { flex: none; }
+.expand-btn { padding: 0; font-size: .8rem; color: var(--muted); }
+.expand-btn:hover { color: var(--accent); }
+.card-details { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border); cursor: auto; }
+.card-detail { padding: 8px 10px; border-radius: 8px; background: var(--surface-2); }
+.card-front { margin: 4px 0; line-height: 1.6; }
+.state-text.state-new { color: var(--new); }
+.state-text.state-learning, .state-text.state-relearning { color: var(--learn); }
+.state-text.state-review { color: var(--due); }
+
+/* dropdown menu */
+.menu-btn { letter-spacing: .05em; font-weight: 700; }
+.menu { position: absolute; z-index: 60; min-width: 190px; max-width: min(320px, calc(100vw - 16px)); padding: 4px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 28px rgba(0,0,0,.18); display: flex; flex-direction: column; }
+.menu button { font: inherit; font-size: .9rem; text-align: left; color: var(--text); background: none; border: 0; border-radius: 6px; padding: 7px 10px; cursor: pointer; }
+.menu button:hover:not(:disabled), .menu button:focus-visible { background: var(--surface-2); outline: none; }
+.menu button:disabled { opacity: .45; cursor: default; }
+.menu button.danger { color: var(--bad); }
+.menu hr { border: 0; border-top: 1px solid var(--border); margin: 4px 2px; }
+
 /* import */
 .import-page { border-radius: var(--radius); outline: 2px dashed transparent; outline-offset: 6px; transition: outline-color .12s; }
 .import-page.dropping { outline-color: var(--accent); }
@@ -377,4 +450,10 @@ body.logged-out .login .linkish { align-self: flex-start; padding: 0; }
   .stage, .study-card { padding: 18px 16px; }
   .grades { grid-template-columns: repeat(4, 1fr); width: 100%; }
   .table th, .table td { padding: 7px 8px; }
+  .folder-row { flex-wrap: wrap; gap: 6px 10px; }
+  .folder-link { flex-basis: calc(100% - 70px); flex-wrap: wrap; row-gap: 0; }
+  .folder-sub { width: 100%; }
+  .folder-counts { margin-left: 26px; margin-right: auto; }
+  .note-row { padding: 10px 10px; gap: 10px; }
+  .note-actions { flex-direction: column; align-items: flex-end; }
 }

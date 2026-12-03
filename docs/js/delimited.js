@@ -1,6 +1,6 @@
 // Split text (a Google Doc saved as plain text, a CSV/TSV file, or a paste) into cloze notes.
 // No DOM here: the import screen is importer.js.
-import { clozeNumbers, stripCloze } from './cloze.js?v=a368a4df';
+import { clozeNumbers, stripCloze } from './cloze.js?v=2ba0e754';
 
 // Spreadsheet-style separators: a cell that starts with " runs to the closing " (write "" for a
 // literal quote), so it can hold the separator and line breaks, like in a CSV/TSV file.

@@ -1,8 +1,8 @@
 // App state. Persisted to the signed-in user's Supabase row (cloud), the local dev server, or this browser.
-import { uid, toast, todayKey } from './util.js?v=a368a4df';
-import { fetchCloud, pushCloud } from './auth.js?v=a368a4df';
-import { clozeNumbers } from './cloze.js?v=a368a4df';
-import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=a368a4df';
+import { uid, toast, todayKey } from './util.js?v=2ba0e754';
+import { fetchCloud, pushCloud } from './auth.js?v=2ba0e754';
+import { clozeNumbers } from './cloze.js?v=2ba0e754';
+import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=2ba0e754';
 
 const LS_KEY = 'qbstudy-db';
 const IDB_NAME = 'qbstudy';
@@ -69,7 +69,12 @@ let dirty = false;   // unsaved local changes
 // A note can live in several decks. `deckIds` is the source of truth; `deckId` mirrors the
 // first one so data written by older cached clients still loads.
 export const deckIdsOf = (n) => (n.deckIds?.length ? n.deckIds : n.deckId ? [n.deckId] : []);
-const setDecks = (n, ids) => { n.deckIds = [...new Set(ids)]; n.deckId = n.deckIds[0]; };
+const setDecks = (n, ids) => {
+  n.deckIds = [...new Set(ids)];
+  n.deckId = n.deckIds[0];
+  // A note's folder is kept per deck; drop the folders of decks it has left.
+  if (n.folders) for (const d of Object.keys(n.folders)) if (!n.deckIds.includes(d)) delete n.folders[d];
+};
 
 function merge(d) {
   const base = defaults();
@@ -251,9 +256,10 @@ export function deleteDeck(id) {
   save();
 }
 
-export function addNote({ deckIds, text, extra = '', source = null }) {
+export function addNote({ deckIds, text, extra = '', source = null, folders = null }) {
   const n = { id: uid(), text, extra, source, created: Date.now(), modified: Date.now() };
   setDecks(n, deckIds);
+  if (folders) for (const [d, f] of Object.entries(folders)) setFolderOf(n, d, f);
   db.notes.push(n);
   syncCards(n);
   save();
@@ -262,20 +268,22 @@ export function addNote({ deckIds, text, extra = '', source = null }) {
 
 // Add many new notes at once, in order (an import). Each gets its own millisecond so they keep
 // that order, and the data is saved once instead of after every note.
-export function addNotes(texts, deckIds) {
+export function addNotes(texts, deckIds, folders = null) {
   const t = Date.now();
   texts.forEach((text, i) => {
     const n = { id: uid(), text, extra: '', source: null, created: t + i, modified: t + i };
     setDecks(n, deckIds);
+    if (folders) for (const [d, f] of Object.entries(folders)) setFolderOf(n, d, f);
     db.notes.push(n);
     for (const ord of clozeNumbers(text)) db.cards.push(newCard(n, ord));
   });
   save();
 }
 
-export function updateNote(note, { deckIds, ...patch }) {
+export function updateNote(note, { deckIds, folders, ...patch }) {
   Object.assign(note, patch, { modified: Date.now() });
   if (deckIds) setDecks(note, deckIds);
+  if (folders) for (const [d, f] of Object.entries(folders)) setFolderOf(note, d, f);
   syncCards(note);
   save();
 }
@@ -304,6 +312,103 @@ export function removeNoteFromDeck(note, deckId) {
   save();
 }
 
+/* ---------- folders inside a deck ----------
+   deck.folders = [{ id, name, parentId }] (parentId null = top level; array order is display order).
+   note.folders = { [deckId]: folderId }: the one folder a note sits in for each deck (absent = top level). */
+
+export const foldersOf = (deckId) => getDeck(deckId)?.folders || [];
+export const getFolder = (deckId, fid) => (fid ? foldersOf(deckId).find((f) => f.id === fid) : null);
+export const childFolders = (deckId, parentId = null) => foldersOf(deckId).filter((f) => (f.parentId || null) === (parentId || null));
+
+// The folder a note is in for this deck, or null (top level). Ignores folders that no longer exist.
+export function folderOf(note, deckId) {
+  const fid = note.folders?.[deckId];
+  return fid && getFolder(deckId, fid) ? fid : null;
+}
+
+function setFolderOf(note, deckId, fid) {
+  if (!deckIdsOf(note).includes(deckId)) return;
+  if (fid) (note.folders ||= {})[deckId] = fid;
+  else if (note.folders) delete note.folders[deckId];
+}
+
+// From the top folder down to fid (inclusive).
+export function folderPath(deckId, fid) {
+  const path = [];
+  for (let f = getFolder(deckId, fid); f && path.length < 100; f = getFolder(deckId, f.parentId)) path.unshift(f);
+  return path;
+}
+
+// fid and every folder inside it, at any depth.
+export function folderTree(deckId, fid) {
+  const out = new Set([fid]);
+  const all = foldersOf(deckId);
+  for (let grew = true; grew;) {
+    grew = false;
+    for (const f of all) if (f.parentId && out.has(f.parentId) && !out.has(f.id)) { out.add(f.id); grew = true; }
+  }
+  return out;
+}
+
+export function createFolder(deckId, name, parentId = null) {
+  const deck = getDeck(deckId);
+  const f = { id: uid(), name, parentId: getFolder(deckId, parentId) ? parentId : null, created: Date.now() };
+  (deck.folders ||= []).push(f);
+  save();
+  return f;
+}
+
+export function renameFolder(deckId, fid, name) {
+  const f = getFolder(deckId, fid);
+  if (f) { f.name = name; save(); }
+}
+
+// Put a folder inside another (or at the top level). Refuses to move a folder into itself.
+export function moveFolder(deckId, fid, parentId) {
+  const f = getFolder(deckId, fid);
+  if (!f || (parentId && folderTree(deckId, fid).has(parentId))) return false;
+  f.parentId = parentId || null;
+  save();
+  return true;
+}
+
+// Swap a folder with its previous (dir -1) or next (dir 1) sibling.
+export function reorderFolder(deckId, fid, dir) {
+  const all = foldersOf(deckId);
+  const f = getFolder(deckId, fid);
+  if (!f) return;
+  const sibs = all.filter((x) => (x.parentId || null) === (f.parentId || null));
+  const other = sibs[sibs.indexOf(f) + dir];
+  if (!other) return;
+  const i = all.indexOf(f);
+  const j = all.indexOf(other);
+  [all[i], all[j]] = [all[j], all[i]];
+  save();
+}
+
+// Delete a folder. Its cards and subfolders move up into its parent; no cards are deleted.
+export function deleteFolder(deckId, fid) {
+  const deck = getDeck(deckId);
+  const f = getFolder(deckId, fid);
+  if (!f) return;
+  for (const x of deck.folders) if (x.parentId === fid) x.parentId = f.parentId || null;
+  for (const n of db.notes) if (n.folders?.[deckId] === fid) setFolderOf(n, deckId, f.parentId);
+  deck.folders = deck.folders.filter((x) => x !== f);
+  save();
+}
+
+export function moveNotesToFolder(notes, deckId, fid) {
+  for (const n of notes) setFolderOf(n, deckId, getFolder(deckId, fid) ? fid : null);
+  save();
+}
+
+// Notes in a folder of a deck (fid null = the top level). deep: also every folder inside it.
+export function notesInFolder(deckId, fid, deep = false) {
+  if (!fid && deep) return notesInDeck(deckId);
+  const want = deep ? folderTree(deckId, fid) : new Set([fid || null]);
+  return notesInDeck(deckId).filter((n) => want.has(folderOf(n, deckId)));
+}
+
 const newCard = (note, ord) => ({ id: uid(), noteId: note.id, ord, state: 'new', due: 0, interval: 0, ease: 2.5, step: 0, reps: 0, lapses: 0, created: note.created + ord });
 
 function syncCards(note) {
@@ -322,15 +427,40 @@ function noteDeckMap() {
   return m;
 }
 
+// A study scope: 'all', or comma-separated parts, each a deck id optionally narrowed to a folder:
+// "deck" (whole deck), "deck~folder" (folder and its subfolders), "deck~folder!" (that folder only).
+export function parseScope(scope) {
+  if (scope === 'all') return null;
+  return String(scope).split(',').map((p) => {
+    const [deck, rest = ''] = p.split('~');
+    const only = rest.endsWith('!');
+    const folder = rest.replace(/!$/, '') || null;
+    return { deck, folder, only };
+  }).filter((p) => getDeck(p.deck) && (!p.folder || getFolder(p.deck, p.folder)));
+}
+
+export const scopeString = (parts) => parts.map((p) => p.deck + (p.folder ? `~${p.folder}${p.only ? '!' : ''}` : '')).join(',');
+
 // Each card once, with the decks whose new-card allowance it can draw on.
-// deckId is one deck id, 'all', or several ids joined by commas.
-function cardsIn(deckId) {
+function cardsIn(scope) {
   const m = noteDeckMap();
-  if (deckId === 'all') return db.cards.map((c) => ({ c, decks: m.get(c.noteId) || [] }));
-  const want = String(deckId).split(',');
-  return db.cards
-    .map((c) => ({ c, decks: (m.get(c.noteId) || []).filter((d) => want.includes(d)) }))
-    .filter(({ decks }) => decks.length);
+  const parts = parseScope(scope);
+  if (!parts) return db.cards.map((c) => ({ c, decks: m.get(c.noteId) || [] }));
+  // Per deck: null = the whole deck, else the set of folder ids (null in the set = top level).
+  const want = new Map();
+  for (const p of parts) {
+    if (want.get(p.deck) === null) continue;
+    if (!p.folder) { want.set(p.deck, null); continue; }
+    const s = want.get(p.deck) || new Set();
+    for (const f of p.only ? [p.folder] : folderTree(p.deck, p.folder)) s.add(f);
+    want.set(p.deck, s);
+  }
+  const inScope = new Map();
+  for (const n of db.notes) {
+    const ds = deckIdsOf(n).filter((d) => want.has(d) && (want.get(d) === null || want.get(d).has(folderOf(n, d))));
+    if (ds.length) inScope.set(n.id, ds);
+  }
+  return db.cards.filter((c) => inScope.has(c.noteId)).map((c) => ({ c, decks: inScope.get(c.noteId) }));
 }
 
 function newLeft(deckId) {
