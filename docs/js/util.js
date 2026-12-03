@@ -86,6 +86,42 @@ export function modal(title, body, { wide = false, onClose } = {}) {
   return { close, el: overlay };
 }
 
+// A button that opens a small menu of actions. items: [label, onClick, { danger, disabled }] or null.
+let openMenu = null;
+export function menuButton(label, items, { cls = 'btn small', title = 'More actions' } = {}) {
+  const btn = h('button', { type: 'button', class: `${cls} menu-btn`, title, 'aria-haspopup': 'menu', 'aria-label': title }, label);
+  btn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const wasMine = openMenu?.btn === btn;
+    openMenu?.close();
+    if (wasMine) return;
+    const list = h('div', { class: 'menu', role: 'menu' }, items.filter(Boolean).map(([text, fn, o = {}]) =>
+      text === '-' ? h('hr') : h('button', { type: 'button', role: 'menuitem', class: o.danger ? 'danger' : null, disabled: o.disabled,
+        onClick: (ev) => { ev.stopPropagation(); close(); fn(); } }, text)));
+    const onDoc = (ev) => { if (!list.contains(ev.target) && !btn.contains(ev.target)) close(); };
+    const onKey = (ev) => { if (ev.key === 'Escape') { ev.stopPropagation(); close(); btn.focus(); } };
+    const close = () => {
+      list.remove();
+      document.removeEventListener('click', onDoc, true);
+      document.removeEventListener('keydown', onKey, true);
+      window.removeEventListener('hashchange', close);
+      if (openMenu?.btn === btn) openMenu = null;
+    };
+    document.body.append(list);
+    const r = btn.getBoundingClientRect();
+    const w = list.offsetWidth;
+    list.style.left = `${Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) + window.scrollX}px`;
+    const below = r.bottom + list.offsetHeight + 8 < window.innerHeight;
+    list.style.top = `${(below ? r.bottom + 4 : r.top - list.offsetHeight - 4) + window.scrollY}px`;
+    document.addEventListener('click', onDoc, true);
+    document.addEventListener('keydown', onKey, true);
+    window.addEventListener('hashchange', close);
+    openMenu = { btn, close };
+    list.querySelector('button:not(:disabled)')?.focus();
+  });
+  return btn;
+}
+
 export function confirmDialog(message, okLabel = 'Delete') {
   return new Promise((resolve) => {
     let done = false;

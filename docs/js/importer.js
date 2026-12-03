@@ -1,9 +1,10 @@
 // Import screen: make cloze notes from a text file or pasted text, split by a separator you choose.
-import { h, toast, debounce } from './util.js?v=a368a4df';
-import { db, save, createDeck, getDeck, notesInDeck, addNotes } from './store.js?v=a368a4df';
-import { renderCloze, clozeNumbers, clozeAnswers } from './cloze.js?v=a368a4df';
-import { deckPicker, deckNames } from './convert.js?v=a368a4df';
-import { parseNotes, dupKey } from './delimited.js?v=a368a4df';
+import { h, toast, debounce } from './util.js?v=2ba0e754';
+import { db, save, createDeck, getDeck, getFolder, notesInDeck, addNotes } from './store.js?v=2ba0e754';
+import { renderCloze, clozeNumbers, clozeAnswers } from './cloze.js?v=2ba0e754';
+import { deckPicker, deckNames } from './convert.js?v=2ba0e754';
+import { folderField, folderLabel } from './folders.js?v=2ba0e754';
+import { parseNotes, dupKey } from './delimited.js?v=2ba0e754';
 
 const QUOTES = 'Text inside "double quotes" stays together.';
 const SEPS = [
@@ -58,8 +59,9 @@ async function readTextFile(file) {
   catch { return new TextDecoder('windows-1252').decode(b); }
 }
 
-export function renderImport(el, deckId = null) {
+export function renderImport(el, deckId = null, folderId = null) {
   const home = deckId && getDeck(deckId) ? deckId : null;
+  const homeFolder = home && getFolder(home, folderId) ? folderId : null;
   const p = db.settings.importer || {};
   const opts = {
     sep: SEPS.some(([k]) => k === p.sep) ? p.sep : 'line',
@@ -156,7 +158,9 @@ export function renderImport(el, deckId = null) {
   /* 4. where the notes go */
   const nameInput = h('input', { class: 'input', placeholder: 'New deck name', 'aria-label': 'New deck name', onFocus: () => setTarget('new') });
   if (draft.fileName) nameInput.value = autoName = draft.fileName.replace(/\.[^.]+$/, '');
-  const picker = deckPicker(home ? [home] : [], () => update());
+  const picker = deckPicker(home ? [home] : [], () => { folder.paint(); update(); });
+  // Which folder of an existing deck the notes go into (the deck you came from, else the first picked).
+  const folder = folderField(() => (target !== 'existing' ? null : picker.value.includes(home) ? home : picker.value[0] ?? null), homeFolder);
   const radio = (k) => h('input', { type: 'radio', name: 'import-target', checked: target === k, onChange: () => setTarget(k) });
   const newRadio = radio('new');
   const oldRadio = radio('existing');
@@ -166,6 +170,7 @@ export function renderImport(el, deckId = null) {
     oldRadio.checked = target === 'existing';
     oldRow.style.display = db.decks.length ? '' : 'none';
     picker.el.style.display = target === 'existing' ? '' : 'none';
+    folder.paint();
   };
   const setTarget = (k) => {
     if (target === k) return;
@@ -274,15 +279,17 @@ export function renderImport(el, deckId = null) {
       deckIds = picker.value;
       if (!deckIds.length) return toast('Pick a deck to add the notes to', 'error');
     }
-    addNotes(ok.map((e) => e.text), deckIds);
+    const into = target === 'existing' && folder.deckId ? { [folder.deckId]: folder.value } : null;
+    addNotes(ok.map((e) => e.text), deckIds, into);
     const { sep, custom: c, lineBreaks, stripBullets, markers, open, close, together, skipDupes } = opts;
     db.settings.importer = { sep, custom: c, lineBreaks: { ...lineBreaks }, stripBullets, markers, open, close, together, skipDupes };
     save();
     draft.text = '';
     draft.fileName = '';
     const cards = ok.reduce((a, e) => a + e.cards, 0);
-    toast(`Imported ${plural(ok.length, 'note')} (${plural(cards, 'card')}) into ${deckNames(deckIds)}`);
-    location.hash = `#/deck/${deckIds[0]}`;
+    const dest = into?.[folder.deckId] ? folderLabel(folder.deckId, into[folder.deckId]) : deckNames(deckIds);
+    toast(`Imported ${plural(ok.length, 'note')} (${plural(cards, 'card')}) into ${dest}`);
+    location.hash = into?.[folder.deckId] ? `#/deck/${folder.deckId}/${into[folder.deckId]}` : `#/deck/${deckIds[0]}`;
   };
 
   // Dropping a file anywhere on the page loads it (instead of the browser opening the file).
@@ -291,7 +298,7 @@ export function renderImport(el, deckId = null) {
     onDragover: (e) => { if (hasFiles(e)) { e.preventDefault(); page.classList.add('dropping'); } },
     onDragleave: (e) => { if (e.target === page || !page.contains(e.relatedTarget)) page.classList.remove('dropping'); },
     onDrop: (e) => { if (!hasFiles(e)) return; e.preventDefault(); page.classList.remove('dropping'); loadFile(e.dataTransfer.files[0]); } },
-    home ? h('a', { href: `#/deck/${home}`, class: 'muted small' }, `‹ ${getDeck(home).name}`) : h('a', { href: '#/decks', class: 'muted small' }, '‹ Decks'),
+    home ? h('a', { href: `#/deck/${home}${homeFolder ? `/${homeFolder}` : ''}`, class: 'muted small' }, `‹ ${homeFolder ? getFolder(home, homeFolder).name : getDeck(home).name}`) : h('a', { href: '#/decks', class: 'muted small' }, '‹ Decks'),
     h('h2', null, 'Import cloze notes'),
     h('p', { class: 'muted' }, 'Already have cloze cards in a Google Doc or another file? Bring them in all at once. Each piece of text between separators becomes one note, with a card for each cloze: {{c1::answer}}, or your own marks like [answer]. Pieces without a cloze, like headings, are skipped. The preview at the bottom shows every card before you import.'),
     h('section', { class: 'panel import-step' },
@@ -309,7 +316,7 @@ export function renderImport(el, deckId = null) {
     h('section', { class: 'panel import-step' },
       h('h3', null, '4. Where should the notes go?'),
       h('div', { class: 'row wrap gap-s' }, h('label', { class: 'row gap-s' }, newRadio, 'A new deck named'), nameInput),
-      oldRow, picker.el, dupes),
+      oldRow, picker.el, folder.el, dupes),
     previewHead,
     h('div', { class: 'row wrap gap import-bar' }, summary, go),
     viewBar,
