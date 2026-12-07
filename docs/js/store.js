@@ -1,8 +1,8 @@
 // App state. Persisted to the signed-in user's Supabase row (cloud), the local dev server, or this browser.
-import { uid, toast, todayKey } from './util.js?v=2ba0e754';
-import { fetchCloud, pushCloud } from './auth.js?v=2ba0e754';
-import { clozeNumbers } from './cloze.js?v=2ba0e754';
-import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=2ba0e754';
+import { uid, toast, todayKey } from './util.js?v=9c103314';
+import { fetchCloud, pushCloud } from './auth.js?v=9c103314';
+import { clozeNumbers } from './cloze.js?v=9c103314';
+import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=9c103314';
 
 const LS_KEY = 'qbstudy-db';
 const IDB_NAME = 'qbstudy';
@@ -487,18 +487,34 @@ export function deckCounts(deckId, now = Date.now()) {
 }
 
 let sessionCounter = 0;
+let lastNoteId = null;
+
+// A random card from the list, avoiding the note just shown when anything else is left.
+function pickRandom(list) {
+  const others = list.filter(({ c }) => c.noteId !== lastNoteId);
+  const pool = others.length ? others : list;
+  return pool[Math.floor(Math.random() * pool.length)].c;
+}
+
 export function nextCard(deckId, now = Date.now()) {
   const list = cardsIn(deckId);
   const byDue = (a, b) => a.c.due - b.c.due;
-  const learn = list.filter(({ c }) => isLearning(c) && c.due <= now).sort(byDue);
-  if (learn.length) return learn[0].c;
-  const rev = list.filter(({ c }) => c.state === 'review' && c.due <= now).sort(byDue);
-  const fresh = list.filter(({ c, decks }) => c.state === 'new' && decks.some((d) => newLeft(d) > 0)).sort((a, b) => a.c.created - b.c.created);
-  sessionCounter++;
-  if (fresh.length && (!rev.length || sessionCounter % 4 === 0)) return fresh[0].c;
-  if (rev.length) return rev[0].c;
-  const ahead = list.filter(({ c }) => isLearning(c) && c.due <= now + 20 * 60_000).sort(byDue);
-  return ahead.length ? ahead[0].c : null;
+  const pick = () => {
+    // Learning steps are short timers, so they keep their due order.
+    const learn = list.filter(({ c }) => isLearning(c) && c.due <= now).sort(byDue);
+    if (learn.length) return learn[0].c;
+    // Reviews and new cards come out shuffled, so cards added together don't arrive together.
+    const rev = list.filter(({ c }) => c.state === 'review' && c.due <= now);
+    const fresh = list.filter(({ c, decks }) => c.state === 'new' && decks.some((d) => newLeft(d) > 0));
+    sessionCounter++;
+    if (fresh.length && (!rev.length || sessionCounter % 4 === 0)) return pickRandom(fresh);
+    if (rev.length) return pickRandom(rev);
+    const ahead = list.filter(({ c }) => isLearning(c) && c.due <= now + 20 * 60_000).sort(byDue);
+    return ahead.length ? ahead[0].c : null;
+  };
+  const card = pick();
+  if (card) lastNoteId = card.noteId;
+  return card;
 }
 
 export function nextDueTime(deckId) {
