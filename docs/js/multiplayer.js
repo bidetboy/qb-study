@@ -1,14 +1,14 @@
 // Multiplayer tossup rooms over Supabase Realtime (broadcast + presence) — no database tables.
 // One browser in the room (the host) runs the game and broadcasts the whole room state; everyone
 // else sends it buzzes, answers and chat. If the host leaves, the longest-present player takes over.
-import { h, esc, sanitizeHtml, uid, promptDialog, toast } from './util.js?v=9c103314';
-import { api, filterParams } from './api.js?v=9c103314';
-import { db, save, addHistory } from './store.js?v=9c103314';
-import { authEnabled, currentUser, usernameOf, openChannel, closeChannel } from './auth.js?v=9c103314';
-import { checkAnswer } from './judge.js?v=9c103314';
-import { qMeta, saveButton } from './qview.js?v=9c103314';
-import { filterPanel, filterSummary } from './filters.js?v=9c103314';
-import { openConverter } from './convert.js?v=9c103314';
+import { h, esc, sanitizeHtml, uid, promptDialog, toast } from './util.js?v=d0af18eb';
+import { api, filterParams } from './api.js?v=d0af18eb';
+import { db, save, addHistory } from './store.js?v=d0af18eb';
+import { authEnabled, currentUser, usernameOf, openChannel, closeChannel } from './auth.js?v=d0af18eb';
+import { checkAnswer } from './judge.js?v=d0af18eb';
+import { qMeta, saveButton, wordHtml } from './qview.js?v=d0af18eb';
+import { filterPanel, filterSummary } from './filters.js?v=d0af18eb';
+import { openConverter } from './convert.js?v=d0af18eb';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const ANSWER_MS = 10000; // time to answer after buzzing (reset by a prompt)
@@ -140,8 +140,7 @@ function renderRoom(main, code) {
     let out = '';
     for (let i = 0; i < upto && i < words.length; i++) {
       for (const b of ms) if (b.idx === i) out += mark(b);
-      const w = words[i];
-      out += (w.includes('(*)') ? `<span class="power">${esc(w)}</span>` : esc(w)) + ' ';
+      out += wordHtml(words[i]);
     }
     const end = Math.min(upto, words.length);
     for (const b of ms) if (b.idx >= end) out += mark(b); // buzz on the last word shown so far
@@ -163,7 +162,8 @@ function renderRoom(main, code) {
         return;
       }
       localIdx++;
-      if (els.text) els.text.innerHTML = wordsHtml(localIdx);
+      // A buzz mark at the old end already sits where it belongs: right before this word.
+      els.text?.insertAdjacentHTML('beforeend', wordHtml(words[localIdx - 1]));
     }, S.settings.speed);
   }
 

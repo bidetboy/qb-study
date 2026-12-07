@@ -1,8 +1,8 @@
 // Turn QB Reader questions into cloze notes.
-import { h, modal, toast, htmlToText, promptDialog } from './util.js?v=9c103314';
-import { db, save as saveDb, addNote, createDeck } from './store.js?v=9c103314';
-import { clozeNumbers, wrapSelection, clozeKeyHandler, renderCloze } from './cloze.js?v=9c103314';
-import { mainAnswer, qMeta } from './qview.js?v=9c103314';
+import { h, modal, toast, htmlToText, promptDialog } from './util.js?v=d0af18eb';
+import { db, save as saveDb, addNote, createDeck } from './store.js?v=d0af18eb';
+import { clozeNumbers, wrapSelection, clozeKeyHandler, renderCloze } from './cloze.js?v=d0af18eb';
+import { mainAnswer, qMeta } from './qview.js?v=d0af18eb';
 
 const ABBREV = /(?:\b(?:St|Mr|Mrs|Ms|Dr|Jr|Sr|vs|ca|No|Mt|Ft|Gen|Col|Lt|Sgt|Rev|Op|Vol|ed|U\.S|e\.g|i\.e|cf|al)|\b[A-Z])\.$/;
 

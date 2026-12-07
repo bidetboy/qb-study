@@ -1,8 +1,8 @@
 // App state. Persisted to the signed-in user's Supabase row (cloud), the local dev server, or this browser.
-import { uid, toast, todayKey } from './util.js?v=9c103314';
-import { fetchCloud, pushCloud } from './auth.js?v=9c103314';
-import { clozeNumbers } from './cloze.js?v=9c103314';
-import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=9c103314';
+import { uid, toast, todayKey } from './util.js?v=d0af18eb';
+import { fetchCloud, pushCloud } from './auth.js?v=d0af18eb';
+import { clozeNumbers } from './cloze.js?v=d0af18eb';
+import { answer as srsAnswer, startOfDay, DAY } from './srs.js?v=d0af18eb';
 
 const LS_KEY = 'qbstudy-db';
 const IDB_NAME = 'qbstudy';
@@ -11,13 +11,15 @@ const IDB_STORE = 'kv';
 // On localhost the Node server saves to data/db.json; on the hosted site data lives in this browser (IndexedDB).
 const isLocalDev = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
 
+// One connection for the whole visit instead of opening a new one on every save.
+let idbConn = null;
 function idb() {
-  return new Promise((resolve, reject) => {
+  return (idbConn ??= new Promise((resolve, reject) => {
     const req = indexedDB.open(IDB_NAME, 1);
     req.onupgradeneeded = () => req.result.createObjectStore(IDB_STORE);
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => { req.result.onclose = () => { idbConn = null; }; resolve(req.result); };
     req.onerror = () => reject(req.error);
-  });
+  }).catch((e) => { idbConn = null; throw e; }));
 }
 
 async function idbGet(key) {
@@ -167,8 +169,10 @@ export function save() {
 let cloudFailed = false;
 export async function flush() {
   clearTimeout(timer);
+  // Nothing new to write. This also stops a tab hidden during the first load (when db is still the
+  // empty default) from writing that empty db over the saved data.
+  if (!dirty) return;
   if (storageMode === 'cloud') {
-    if (!dirty) return;
     try {
       dirty = false;
       lastSync = await pushCloud(userId, JSON.parse(JSON.stringify(db)));
@@ -195,6 +199,7 @@ export async function flush() {
     const r = await fetch('/api/db', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body });
     if (!r.ok) throw new Error(r.status);
   } catch {
+    dirty = true; // retried on the next save or when the tab is hidden
     toast('Save failed — is the server running?', 'error');
   }
 }

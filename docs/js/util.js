@@ -23,6 +23,12 @@ export function h(tag, attrs, ...children) {
   return el;
 }
 
+// Outline icons in the theme toggle's style: a folder, or (top) a stack of cards for the top of a deck.
+const ICON = (paths) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths}</svg>`;
+const FOLDER = ICON('<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>');
+const DECK = ICON('<rect x="3" y="8" width="14" height="12" rx="2"/><path d="M7 4h12a2 2 0 0 1 2 2v10"/>');
+export const folderIcon = (top = false) => h('span', { class: 'folder-icon', html: top ? DECK : FOLDER });
+
 export function esc(s) {
   return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }

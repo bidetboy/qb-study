@@ -1,6 +1,6 @@
 // Folder pickers for the folders inside a deck (see store.js for the data model).
-import { h, modal, promptDialog } from './util.js?v=9c103314';
-import { getDeck, childFolders, folderPath, folderTree, createFolder, getFolder } from './store.js?v=9c103314';
+import { h, modal, promptDialog, folderIcon } from './util.js?v=d0af18eb';
+import { getDeck, childFolders, folderPath, folderTree, createFolder, getFolder } from './store.js?v=d0af18eb';
 
 // "Deck › Folder › Subfolder" for a folder id (or just the deck name for the top level).
 export function folderLabel(deckId, fid, { withDeck = true } = {}) {
@@ -34,7 +34,7 @@ export function pickFolder(deckId, { title = 'Move to folder', current = null, o
         class: `folder-opt${chosen === fid ? ' on' : ''}`, style: `padding-left:${10 + depth * 20}px`,
         onClick: () => { chosen = fid; paint(); },
         onDblclick: () => { chosen = fid; finish(chosen); },
-      }, h('span', { class: 'folder-icon', 'aria-hidden': 'true' }, fid ? '📁' : '🗂'), name);
+      }, folderIcon(!fid), name);
       list.replaceChildren(
         row(null, `${getDeck(deckId).name} (top level)`, 0),
         ...flatFolders(deckId).map(({ f, depth }) => row(f.id, f.name, depth + 1, banned.has(f.id))));
@@ -72,7 +72,7 @@ export function folderField(getDeckId, initial = null) {
     el.style.display = d ? '' : 'none';
     if (!d) return;
     if (value && !getFolder(d, value)) value = null;
-    label.replaceChildren(h('span', { class: 'folder-icon', 'aria-hidden': 'true' }, value ? '📁' : '🗂'), ' ', folderLabel(d, value));
+    label.replaceChildren(folderIcon(!value), ' ', folderLabel(d, value));
   };
   btn.addEventListener('click', async () => {
     const d = getDeckId();

@@ -1,26 +1,26 @@
 // Entry point: router + deck management, card editor, and study (review) screen.
-import { h, $, $$, esc, toast, confirmDialog, promptDialog, download, fmtDate, modal, menuButton } from './util.js?v=9c103314';
+import { h, $, $$, esc, toast, confirmDialog, promptDialog, download, fmtDate, modal, menuButton, folderIcon } from './util.js?v=d0af18eb';
 import {
-  db, loadDb, save, flush, replaceDb, createDeck, getDeck, deleteDeck, addNote, updateNote, deleteNote, getNote,
+  db, loadDb, save, flush, replaceDb, createDeck, getDeck, deleteDeck, addNote, updateNote, getNote,
   deckIdsOf, notesInDeck, addNotesToDecks, removeNoteFromDeck, resetDeckProgress, extendNewToday,
   foldersOf, getFolder, childFolders, folderOf, folderPath, createFolder, renameFolder, moveFolder, reorderFolder,
   deleteFolder, moveNotesToFolder, notesInFolder, parseScope, scopeString,
   deckCounts, nextCard, nextDueTime, gradeCard, undoGrade, reviewsToday, storageMode,
   resetDb, refreshFromCloud, hasUnsaved,
-} from './store.js?v=9c103314';
+} from './store.js?v=d0af18eb';
 import {
   authEnabled, currentUser, signIn, signUp, signOut, usernameOf, changePassword,
   generateRecoveryCode, setRecoveryCode, hasRecoveryCode, resetPassword,
-} from './auth.js?v=9c103314';
-import { renderCloze, stripCloze, clozeNumbers, clozeAnswers, wrapSelection, clozeKeyHandler } from './cloze.js?v=9c103314';
-import { pickFolder, folderField, folderLabel } from './folders.js?v=9c103314';
-import { previewLabels, fmtSpan } from './srs.js?v=9c103314';
-import { deckPicker, pickDecks, deckNames } from './convert.js?v=9c103314';
-import { renderReader } from './reader.js?v=9c103314';
-import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=9c103314';
-import { renderPlay } from './multiplayer.js?v=9c103314';
-import { renderImport } from './importer.js?v=9c103314';
-import { initThemeToggle } from './theme.js?v=9c103314';
+} from './auth.js?v=d0af18eb';
+import { renderCloze, stripCloze, clozeNumbers, clozeAnswers, wrapSelection, clozeKeyHandler } from './cloze.js?v=d0af18eb';
+import { pickFolder, folderField, folderLabel } from './folders.js?v=d0af18eb';
+import { previewLabels, fmtSpan } from './srs.js?v=d0af18eb';
+import { deckPicker, pickDecks, deckNames } from './convert.js?v=d0af18eb';
+import { renderReader } from './reader.js?v=d0af18eb';
+import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=d0af18eb';
+import { renderPlay } from './multiplayer.js?v=d0af18eb';
+import { renderImport } from './importer.js?v=d0af18eb';
+import { initThemeToggle } from './theme.js?v=d0af18eb';
 
 const main = $('#main');
 initThemeToggle($('#theme-toggle'));
@@ -35,8 +35,6 @@ if (topbar && 'ResizeObserver' in window) {
 const PICK_KEY = 'qb-study-picked-decks';
 
 function renderDecks(el) {
-  const counts = (id) => deckCounts(id);
-  const all = counts('all');
   let picked;
   try { picked = new Set(JSON.parse(localStorage.getItem(PICK_KEY)) || []); } catch { picked = new Set(); }
   for (const id of [...picked]) if (!getDeck(id)) picked.delete(id);
@@ -64,22 +62,24 @@ function renderDecks(el) {
     multi && h('td', { class: 'pick' }, !isAll && h('input', { type: 'checkbox', checked: picked.has(id), title: 'Include in a combined study session',
       onChange: (e) => { e.target.checked ? picked.add(id) : picked.delete(id); paintPicked(); } })),
     h('td', null, isAll ? h('b', null, name) : [h('a', { href: `#/deck/${id}` }, name),
-      foldersOf(id).length > 0 && h('span', { class: 'muted small' }, ` · ${foldersOf(id).length} folder${foldersOf(id).length === 1 ? '' : 's'}`)]),
-    h('td', { class: 'num new', title: c.unseen > c.new ? `${c.unseen} new cards in all; ${c.new} allowed today (daily limit ${db.settings.newPerDay})` : null }, c.new), h('td', { class: 'num learn' }, c.learn), h('td', { class: 'num due' }, c.review),
-    h('td', { class: 'row gap-s end' },
+      foldersOf(id).length > 0 && h('span', { class: 'muted small deck-folders' }, plural(foldersOf(id).length, 'folder'))]),
+    h('td', { class: `num new${zero(c.new)}`, title: c.unseen > c.new ? `${c.unseen} new cards in all; ${c.new} allowed today (daily limit ${db.settings.newPerDay})` : null }, c.new),
+    h('td', { class: `num learn${zero(c.learn)}` }, c.learn), h('td', { class: `num due${zero(c.review)}` }, c.review),
+    // The buttons sit in a div: a flex <td> stops being a table cell and breaks the row's borders.
+    h('td', null, h('div', { class: 'row gap-s end' },
       h('button', { class: 'btn small primary', disabled: !(c.new + c.learn + c.review), onClick: () => (location.hash = `#/study/${id}`) }, 'Study'),
-      !isAll && h('button', { class: 'btn small', onClick: () => (location.hash = `#/add/${id}`) }, '＋ Add')));
+      !isAll && h('button', { class: 'btn small add-btn', onClick: () => (location.hash = `#/add/${id}`) }, '＋ Add'))));
 
   if (multi) paintPicked();
   const nameInput = h('input', { class: 'input', placeholder: 'New deck name' });
   el.append(
     h('div', { class: 'row between wrap' },
       h('h2', null, 'Decks'),
-      h('span', { class: 'muted small' }, `${reviewsToday()} reviews today · ${db.cards.length} cards total`)),
+      h('span', { class: 'muted small' }, `${reviewsToday().toLocaleString()} reviews today · ${db.cards.length.toLocaleString()} cards total`)),
     db.decks.length
       ? h('table', { class: 'table decks' },
           h('thead', null, h('tr', null, multi && h('th', { class: 'pick' }, ''), h('th', null, 'Deck'), h('th', { class: 'num' }, 'New'), h('th', { class: 'num' }, 'Learn'), h('th', { class: 'num' }, 'Due'), h('th', null, ''))),
-          h('tbody', null, db.decks.map((d) => row(d.id, d.name, counts(d.id))), multi && row('all', 'All decks', all, true)))
+          h('tbody', null, db.decks.map((d) => row(d.id, d.name, deckCounts(d.id))), multi && row('all', 'All decks', deckCounts('all'), true)))
       : h('div', { class: 'empty' },
           h('p', null, 'No decks yet. Create one below, then add your own cloze cards, or turn QB Reader questions into cards from the Reader, Search or Packets pages.'),
           h('p', null, 'Already have cloze cards in a Google Doc or a text file? ', h('a', { href: '#/import' }, 'Import them'), '.')),
@@ -157,6 +157,7 @@ function limitText(c) {
 }
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+const zero = (n) => (n ? '' : ' zero'); // class suffix that mutes a count of 0
 const deckHref = (deckId, fid = null) => `#/deck/${encodeURIComponent(deckId)}${fid ? `/${encodeURIComponent(fid)}` : ''}`;
 const scopeOf = (deckId, fid = null, only = false) => deckId + (fid ? `~${fid}${only ? '!' : ''}` : '');
 const studyHref = (scope) => `#/study/${encodeURIComponent(scope)}`;
@@ -325,9 +326,9 @@ function renderDeck(el, id, fid = null) {
       path.slice(0, -1).map((f) => [sep(), h('a', { href: deckHref(id, f.id), class: 'crumb', ...dropTarget(f.id) }, f.name)]));
     headEl.replaceChildren(h('div', { class: 'row between wrap gap deck-head' },
       h('div', { class: 'grow' }, crumbs,
-        h('h2', null, folder ? [h('span', { class: 'folder-icon', 'aria-hidden': 'true' }, '📁'), ' ', folder.name] : deck.name)),
+        h('h2', null, folder ? [folderIcon(), ' ', folder.name] : deck.name)),
       h('div', { class: 'row gap-s wrap' },
-        h('span', { class: 'muted' }, h('span', { class: 'new' }, c.new), ' new · ', h('span', { class: 'learn' }, c.learn), ' learn · ', h('span', { class: 'due' }, c.review), ' due'),
+        h('span', { class: 'muted' }, h('span', { class: `new${zero(c.new)}` }, c.new), ' new · ', h('span', { class: `learn${zero(c.learn)}` }, c.learn), ' learn · ', h('span', { class: `due${zero(c.review)}` }, c.review), ' due'),
         h('button', { class: 'btn primary', disabled: !anyToStudy(c), title: folder ? 'Study this folder, including the folders inside it' : null,
           onClick: () => (location.hash = studyHref(scopeOf(id, fid))) }, 'Study'),
         h('button', { class: 'btn', onClick: () => (location.hash = `#/add/${id}${fid ? `/${fid}` : ''}`) }, '＋ Add card'),
@@ -370,11 +371,11 @@ function renderDeck(el, id, fid = null) {
         multi && h('input', { type: 'checkbox', class: 'folder-check', checked: pickedFolders.has(f.id), 'aria-label': `Pick ${f.name} to study with other folders`,
           onChange: (e) => { e.target.checked ? pickedFolders.add(f.id) : pickedFolders.delete(f.id); paintPicked(); } }),
         h('a', { class: 'folder-link grow', href: deckHref(id, f.id) },
-          h('span', { class: 'folder-icon', 'aria-hidden': 'true' }, '📁'),
+          folderIcon(),
           h('span', { class: 'folder-name' }, f.name),
           h('span', { class: 'muted small folder-sub' }, bits)),
         h('span', { class: 'folder-counts small' },
-          h('span', { class: 'new', title: 'New' }, c.new), h('span', { class: 'learn', title: 'Learning' }, c.learn), h('span', { class: 'due', title: 'Due' }, c.review)),
+          h('span', { class: `new${zero(c.new)}`, title: 'New' }, c.new), h('span', { class: `learn${zero(c.learn)}`, title: 'Learning' }, c.learn), h('span', { class: `due${zero(c.review)}`, title: 'Due' }, c.review)),
         h('button', { class: 'btn tiny primary', disabled: !anyToStudy(c), onClick: () => (location.hash = studyHref(scopeOf(id, f.id))) }, 'Study'),
         menuButton('⋯', folderMenu(f), { cls: 'btn tiny ghost', title: `Actions for ${f.name}` }));
     };
@@ -553,7 +554,7 @@ function renderDeck(el, id, fid = null) {
         h('button', { type: 'button', class: 'linkish expand-btn', 'aria-expanded': String(open), onClick: toggleOpen },
           open ? '▾ Hide cards' : `▸ ${cards.length === 1 ? 'Card' : `${cards.length} cards`}`),
         pills,
-        relPath && h('a', { class: 'folder-tag', href: deckHref(id, nf), title: 'Open this folder' }, '📁 ', relPath),
+        relPath && h('a', { class: 'folder-tag', href: deckHref(id, nf), title: 'Open this folder' }, folderIcon(), ' ', relPath),
         others.length > 0 && h('span', { class: 'muted' }, `also in ${deckNames(others)}`),
         n.source && h('span', { class: 'muted' }, `from ${n.source.set ?? 'QB Reader'}${n.source.packet != null ? ` P${n.source.packet}` : ''}`)),
       open && details(n, cards, now)),
@@ -665,7 +666,7 @@ function renderStudy(el, scope) {
     head.replaceChildren(
       h('div', null, h('a', { href: backHref, class: 'muted small' }, '‹ ' + deck.name), h('h2', null, 'Study')),
       h('div', { class: 'row gap-s' },
-        h('span', { class: 'count new', title: 'New' }, c.new), h('span', { class: 'count learn', title: 'Learning' }, c.learn), h('span', { class: 'count due', title: 'Due' }, c.review),
+        h('span', { class: `count new${zero(c.new)}`, title: 'New' }, c.new), h('span', { class: `count learn${zero(c.learn)}`, title: 'Learning' }, c.learn), h('span', { class: `count due${zero(c.review)}`, title: 'Due' }, c.review),
         undo && h('button', { class: 'btn tiny ghost', onClick: doUndo }, 'Undo', h('kbd', null, 'U'))));
   };
 
@@ -686,7 +687,7 @@ function renderStudy(el, scope) {
     if (showing && note.extra) stage.append(h('div', { class: 'card-extra', html: renderCloze(note.extra, 0, 'preview') }));
     stage.append(h('div', { class: 'row between muted small card-tools' },
       h('span', null, card.state === 'new' ? 'New card' : `${card.state} · ${card.reps} reviews`),
-      h('a', { href: `#/edit/${note.id}` }, 'Edit (E)')));
+      h('a', { href: `#/edit/${note.id}` }, 'Edit', h('kbd', null, 'E'))));
     if (!showing) {
       foot.append(h('button', { class: 'btn primary big', onClick: () => { showing = true; paint(); } }, 'Show answer', h('kbd', null, 'Space')));
     } else {
@@ -778,6 +779,8 @@ function route() {
   const section = hash.split('/')[1];
   const navKey = ['deck', 'study', 'add', 'edit', 'import'].includes(section) ? 'decks' : section;
   $$('nav a').forEach((a) => a.classList.toggle('active', a.getAttribute('href') === `#/${navKey}`));
+  // On phones the nav scrolls sideways; keep the current page's link in view.
+  $('nav a.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 }
 
 document.addEventListener('keydown', (e) => {

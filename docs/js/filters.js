@@ -1,5 +1,5 @@
 // Category / difficulty / year filter panel shared by Reader, Search and Frequency views.
-import { h, CATEGORIES, ALT_SUBCATEGORIES, DIFFICULTIES, DIFFICULTY_INFO } from './util.js?v=9c103314';
+import { h, CATEGORIES, ALT_SUBCATEGORIES, DIFFICULTIES, DIFFICULTY_INFO } from './util.js?v=d0af18eb';
 
 export function filterPanel(f, onChange, { years = true } = {}) {
   f.subcategories ||= [];
@@ -107,5 +107,3 @@ export function difficultyPicker(arr, onChange) {
       group('Middle & high school', [1, 2, 3, 4, 5]),
       group('College & open', [6, 7, 8, 9, 10])));
 }
-
-export const difficultyChips = (arr) => difficultyPicker(arr);

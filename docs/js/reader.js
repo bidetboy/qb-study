@@ -1,12 +1,12 @@
 // QB Reader-style practice: word-by-word tossups with buzzing, and bonuses part by part.
-import { h, esc, sanitizeHtml, toast, shuffle } from './util.js?v=9c103314';
-import { api, filterParams } from './api.js?v=9c103314';
-import { db, save, addHistory, toggleSaved, isSaved, getTossupSet, tossupsInSet } from './store.js?v=9c103314';
-import { saveToSetButton, saveToSet } from './sets.js?v=9c103314';
-import { checkAnswer } from './judge.js?v=9c103314';
-import { qMeta, statsBlock, saveButton } from './qview.js?v=9c103314';
-import { openConverter } from './convert.js?v=9c103314';
-import { filterPanel, filterSummary } from './filters.js?v=9c103314';
+import { h, sanitizeHtml, toast, shuffle } from './util.js?v=d0af18eb';
+import { api, filterParams } from './api.js?v=d0af18eb';
+import { db, save, addHistory, toggleSaved, getTossupSet, tossupsInSet } from './store.js?v=d0af18eb';
+import { saveToSetButton, saveToSet } from './sets.js?v=d0af18eb';
+import { checkAnswer } from './judge.js?v=d0af18eb';
+import { qMeta, statsBlock, saveButton, wordHtml } from './qview.js?v=d0af18eb';
+import { openConverter } from './convert.js?v=d0af18eb';
+import { filterPanel, filterSummary } from './filters.js?v=d0af18eb';
 
 const R = {
   type: 'tossup',
@@ -76,15 +76,14 @@ function tick() {
     return;
   }
   R.idx++;
-  if (els?.text) els.text.innerHTML = wordsHtml(R.idx);
+  els?.text?.insertAdjacentHTML('beforeend', wordHtml(R.words[R.idx - 1]));
 }
 
 function wordsHtml(upto, buzzAt = null) {
   let out = '';
   for (let i = 0; i < upto && i < R.words.length; i++) {
     if (buzzAt != null && i === buzzAt) out += '<span class="buzz-mark" title="Your buzz">🔔</span> ';
-    const w = R.words[i];
-    out += (w.includes('(*)') ? `<span class="power">${esc(w)}</span>` : esc(w)) + ' ';
+    out += wordHtml(R.words[i]);
   }
   if (buzzAt != null && buzzAt >= R.words.length) out += '<span class="buzz-mark" title="Your buzz">🔔</span>';
   return out;
@@ -494,5 +493,3 @@ export function renderReader(main) {
     },
   };
 }
-
-export { isSaved };

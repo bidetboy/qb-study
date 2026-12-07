@@ -1,15 +1,15 @@
 // Search (query + lookup by ID), Packets, Frequency lists, Saved questions, and Stats.
-import { h, toast, confirmDialog, promptDialog, modal, download, fmtDate, CATEGORIES, ALT_SUBCATEGORIES, shuffle } from './util.js?v=9c103314';
-import { api, filterParams } from './api.js?v=9c103314';
+import { h, toast, confirmDialog, promptDialog, modal, download, fmtDate, debounce, CATEGORIES, ALT_SUBCATEGORIES, shuffle } from './util.js?v=d0af18eb';
+import { api, filterParams } from './api.js?v=d0af18eb';
 import {
   db, save, setIdsOf, createTossupSet, getTossupSet, renameTossupSet, deleteTossupSet,
   tossupsInSet, addSavedToSets, setSavedSets, removeSavedFromSet,
-} from './store.js?v=9c103314';
-import { questionCard } from './qview.js?v=9c103314';
-import { openConverter } from './convert.js?v=9c103314';
-import { startReader, playSet } from './reader.js?v=9c103314';
-import { pickSets } from './sets.js?v=9c103314';
-import { filterPanel, difficultyChips } from './filters.js?v=9c103314';
+} from './store.js?v=d0af18eb';
+import { questionCard } from './qview.js?v=d0af18eb';
+import { openConverter } from './convert.js?v=d0af18eb';
+import { startReader, playSet } from './reader.js?v=d0af18eb';
+import { pickSets } from './sets.js?v=d0af18eb';
+import { filterPanel, difficultyPicker } from './filters.js?v=d0af18eb';
 
 const practice = (q, type) => startReader({ type, questions: [q], label: 'Single question' });
 const cardActions = { cards: openConverter, practice, toSet: true };
@@ -81,7 +81,7 @@ function paintResults() {
     const arr = data.questionArray || [];
     box.append(h('section', { class: 'results-section' },
       h('div', { class: 'row between wrap' },
-        h('h3', null, `${kind === 'tossup' ? 'Tossups' : 'Bonuses'} `, h('span', { class: 'muted' }, `(${data.count})`)),
+        h('h3', null, `${kind === 'tossup' ? 'Tossups' : 'Bonuses'} `, h('span', { class: 'muted' }, `(${data.count?.toLocaleString()})`)),
         h('div', { class: 'row gap-s' },
           arr.length > 0 && h('button', { class: 'btn small', onClick: () => startReader({ type: kind, questions: arr, label: `Search: ${S.queryString || 'results'} (page)` }) }, `▶ Practice this page`),
           pager(kind, data.count))),
@@ -239,7 +239,7 @@ export function renderFrequency(main) {
   catSel.addEventListener('change', () => { F[F.level] = catSel.value; });
   fill();
 
-  const diffBox = difficultyChips(F.difficulties);
+  const diffBox = difficultyPicker(F.difficulties);
 
   const run = async (e) => {
     e?.preventDefault();
@@ -264,9 +264,9 @@ export function renderFrequency(main) {
         h('td', { class: 'muted' }, i + 1),
         h('td', null, x.answer),
         h('td', null, h('div', { class: 'bar-cell' }, h('div', { class: 'bar', style: `width:${(x.count / max) * 100}%` }), h('span', null, x.count))),
-        h('td', { class: 'row gap-s end' },
+        h('td', null, h('div', { class: 'row gap-s end' },
           h('button', { class: 'btn tiny', onClick: () => searchFor(x.answer, 'answer') }, 'Find questions'),
-          h('button', { class: 'btn tiny ghost', onClick: () => practiceAnswer(x.answer) }, '▶ Practice')))))));
+          h('button', { class: 'btn tiny ghost', onClick: () => practiceAnswer(x.answer) }, '▶ Practice'))))))));
   };
 
   const practiceAnswer = async (answer) => {
@@ -443,7 +443,8 @@ export function renderSaved(main) {
     h('h2', null, 'Saved questions'),
     setsBox,
     h('div', { class: 'row wrap gap-s' },
-      h('input', { class: 'input grow', placeholder: 'Filter saved…', value: V.text, onInput: (e) => { V.text = e.target.value; paint(); } }),
+      // Debounced: a repaint rebuilds every saved question, too slow to run on each keystroke.
+      h('input', { class: 'input grow', placeholder: 'Filter saved…', value: V.text, onInput: debounce((e) => { V.text = e.target.value; paint(); }, 200) }),
       typeSel, catSel, tagSel, setSel),
     list);
   paint();
@@ -485,7 +486,7 @@ export function renderStats(main) {
 
   main.append(h('div', null,
     h('div', { class: 'row between wrap' }, h('h2', null, 'Reader stats'),
-      db.history.length > 0 && h('button', { class: 'btn small ghost', onClick: async () => { if (await confirmDialog('Clear all reader history? Card review data is not affected.', 'Clear')) { db.history = []; save(); location.reload(); } } }, 'Clear history')),
+      db.history.length > 0 && h('button', { class: 'btn small ghost', onClick: async () => { if (await confirmDialog('Clear all reader history? Card review data is not affected.', 'Clear')) { db.history = []; save(); main.replaceChildren(); renderStats(main); } } }, 'Clear history')),
     !db.history.length && h('div', { class: 'empty muted' }, 'Play some questions in the Reader and your stats will appear here.'),
     tuRows.length > 0 && h('section', null, h('h3', null, `Tossups (${tus.length})`),
       h('table', { class: 'table' }, h('thead', null, h('tr', null, ['Category', 'Heard', '15', '10', '-5', 'Correct', 'PPTU', 'Avg celerity'].map((t) => h('th', null, t)))), h('tbody', null, tuRows))),

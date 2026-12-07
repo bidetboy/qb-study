@@ -1,8 +1,8 @@
 // Shared rendering for API questions: cards, metadata, stats, and actions.
-import { h, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=9c103314';
-import { api } from './api.js?v=9c103314';
-import { isSaved, toggleSaved } from './store.js?v=9c103314';
-import { saveToSetButton } from './sets.js?v=9c103314';
+import { h, esc, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=d0af18eb';
+import { api } from './api.js?v=d0af18eb';
+import { isSaved, toggleSaved } from './store.js?v=d0af18eb';
+import { saveToSetButton } from './sets.js?v=d0af18eb';
 
 export function qMeta(q) {
   const bits = [
@@ -36,9 +36,20 @@ export function saveButton(q, type) {
   return btn;
 }
 
+// One word of a tossup being read out, with its trailing space; the power mark gets highlighted.
+export const wordHtml = (w) => (w.includes('(*)') ? `<span class="power">${esc(w)}</span>` : esc(w)) + ' ';
+
+// One stats request per question: repainting a finished question (save, override) reuses it.
+const statsCache = new Map();
+
 export function statsBlock(q, type) {
   const box = h('div', { class: 'stats-block muted' }, 'Loading QB Reader stats…');
-  (type === 'tossup' ? api.tossupStats(q._id) : api.bonusStats(q._id))
+  const key = `${type}:${q._id}`;
+  if (!statsCache.has(key)) {
+    statsCache.set(key, (type === 'tossup' ? api.tossupStats(q._id) : api.bonusStats(q._id))
+      .catch((e) => { statsCache.delete(key); throw e; }));
+  }
+  statsCache.get(key)
     .then((s) => {
       if (!s) { box.textContent = 'No QB Reader play stats for this question yet.'; return; }
       if (type === 'tossup') {

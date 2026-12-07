@@ -1,6 +1,6 @@
 // Tossup practice sets: the set picker, "Save to set" from anywhere, and the undo popup.
-import { h, toast, modal, promptDialog } from './util.js?v=9c103314';
-import { db, save, isSaved, toggleSaved, setIdsOf, createTossupSet, getTossupSet } from './store.js?v=9c103314';
+import { h, toast, modal, promptDialog } from './util.js?v=d0af18eb';
+import { db, save, isSaved, toggleSaved, setIdsOf, setSavedSets, createTossupSet, getTossupSet } from './store.js?v=d0af18eb';
 
 // Checkbox list of tossup sets with a "new set" button. Resolves to chosen ids, or null if cancelled.
 export function pickSets(title, selectedIds = [], okLabel = 'Save') {
@@ -71,9 +71,7 @@ export async function saveToSet(q, { onChange } = {}) {
   const added = ids.filter((id) => !prev.includes(id));
   if (!wasSaved && !ids.length) return;
   if (!wasSaved) toggleSaved(q, 'tossup');
-  const item = db.saved.find((s) => s.qid === q._id);
-  item.sets = [...new Set(ids)];
-  save();
+  setSavedSets(db.saved.find((s) => s.qid === q._id), ids);
   onChange?.();
   if (!added.length) { toast('Sets updated'); return; }
   showUndoPopup(added.map((id) => getTossupSet(id)?.name).filter(Boolean), () => {
