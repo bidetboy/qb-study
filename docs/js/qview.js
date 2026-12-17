@@ -1,8 +1,8 @@
 // Shared rendering for API questions: cards, metadata, stats, and actions.
-import { h, esc, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=d0af18eb';
-import { api } from './api.js?v=d0af18eb';
-import { isSaved, toggleSaved } from './store.js?v=d0af18eb';
-import { saveToSetButton } from './sets.js?v=d0af18eb';
+import { h, esc, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=e6bb35b7';
+import { api } from './api.js?v=e6bb35b7';
+import { isSaved, toggleSaved } from './store.js?v=e6bb35b7';
+import { saveToSetButton } from './sets.js?v=e6bb35b7';
 
 export function qMeta(q) {
   const bits = [

@@ -1,6 +1,6 @@
 // Folder pickers for the folders inside a deck (see store.js for the data model).
-import { h, modal, promptDialog, folderIcon } from './util.js?v=d0af18eb';
-import { getDeck, childFolders, folderPath, folderTree, createFolder, getFolder } from './store.js?v=d0af18eb';
+import { h, modal, promptDialog, folderIcon } from './util.js?v=e6bb35b7';
+import { getDeck, childFolders, folderPath, folderTree, createFolder, getFolder } from './store.js?v=e6bb35b7';
 
 // "Deck › Folder › Subfolder" for a folder id (or just the deck name for the top level).
 export function folderLabel(deckId, fid, { withDeck = true } = {}) {

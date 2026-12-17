@@ -1,15 +1,15 @@
 // Search (query + lookup by ID), Packets, Frequency lists, Saved questions, and Stats.
-import { h, toast, confirmDialog, promptDialog, modal, download, fmtDate, debounce, CATEGORIES, ALT_SUBCATEGORIES, shuffle } from './util.js?v=d0af18eb';
-import { api, filterParams } from './api.js?v=d0af18eb';
+import { h, toast, confirmDialog, promptDialog, modal, download, fmtDate, debounce, CATEGORIES, ALT_SUBCATEGORIES, shuffle } from './util.js?v=e6bb35b7';
+import { api, filterParams } from './api.js?v=e6bb35b7';
 import {
   db, save, setIdsOf, createTossupSet, getTossupSet, renameTossupSet, deleteTossupSet,
   tossupsInSet, addSavedToSets, setSavedSets, removeSavedFromSet,
-} from './store.js?v=d0af18eb';
-import { questionCard } from './qview.js?v=d0af18eb';
-import { openConverter } from './convert.js?v=d0af18eb';
-import { startReader, playSet } from './reader.js?v=d0af18eb';
-import { pickSets } from './sets.js?v=d0af18eb';
-import { filterPanel, difficultyPicker } from './filters.js?v=d0af18eb';
+} from './store.js?v=e6bb35b7';
+import { questionCard } from './qview.js?v=e6bb35b7';
+import { openConverter } from './convert.js?v=e6bb35b7';
+import { startReader, playSet } from './reader.js?v=e6bb35b7';
+import { pickSets } from './sets.js?v=e6bb35b7';
+import { filterPanel, difficultyPicker } from './filters.js?v=e6bb35b7';
 
 const practice = (q, type) => startReader({ type, questions: [q], label: 'Single question' });
 const cardActions = { cards: openConverter, practice, toSet: true };

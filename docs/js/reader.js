@@ -1,12 +1,12 @@
 // QB Reader-style practice: word-by-word tossups with buzzing, and bonuses part by part.
-import { h, sanitizeHtml, toast, shuffle } from './util.js?v=d0af18eb';
-import { api, filterParams } from './api.js?v=d0af18eb';
-import { db, save, addHistory, toggleSaved, getTossupSet, tossupsInSet } from './store.js?v=d0af18eb';
-import { saveToSetButton, saveToSet } from './sets.js?v=d0af18eb';
-import { checkAnswer } from './judge.js?v=d0af18eb';
-import { qMeta, statsBlock, saveButton, wordHtml } from './qview.js?v=d0af18eb';
-import { openConverter } from './convert.js?v=d0af18eb';
-import { filterPanel, filterSummary } from './filters.js?v=d0af18eb';
+import { h, sanitizeHtml, toast, shuffle } from './util.js?v=e6bb35b7';
+import { api, filterParams } from './api.js?v=e6bb35b7';
+import { db, save, addHistory, toggleSaved, getTossupSet, tossupsInSet } from './store.js?v=e6bb35b7';
+import { saveToSetButton, saveToSet } from './sets.js?v=e6bb35b7';
+import { checkAnswer } from './judge.js?v=e6bb35b7';
+import { qMeta, statsBlock, saveButton, wordHtml } from './qview.js?v=e6bb35b7';
+import { openConverter } from './convert.js?v=e6bb35b7';
+import { filterPanel, filterSummary } from './filters.js?v=e6bb35b7';
 
 const R = {
   type: 'tossup',

@@ -27,6 +27,8 @@
     --bg: #151517;
     --surface: #1e1e21;
     --surface-2: #26262a;
+    --card: #303036;
+    --card-border: #46464e;
     --border: #34343a;
     --text: #ecebe8;
     --muted: #9b9890;
@@ -50,6 +52,8 @@
   --bg: #151517;
   --surface: #1e1e21;
   --surface-2: #26262a;
+  --card: #303036;
+  --card-border: #46464e;
   --border: #34343a;
   --text: #ecebe8;
   --muted: #9b9890;
@@ -418,7 +422,7 @@ body.dragging-notes .folder-row, body.dragging-notes .crumbs a.crumb { outline: 
 .import-num { flex: none; min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; padding-top: 2px; }
 
 /* study */
-.study-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px 14px; min-height: 240px; box-shadow: var(--shadow); }
+.study-card { background: var(--card, var(--surface)); border: 1px solid var(--card-border, var(--border)); border-radius: 14px; padding: 32px 28px 14px; min-height: 240px; box-shadow: var(--shadow); }
 .card-face { font-size: 1.2rem; line-height: 1.7; }
 .card-extra { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--border); color: var(--muted); font-size: .95rem; }
 .card-tools { margin-top: 28px; }

@@ -1,6 +1,6 @@
 // Tossup practice sets: the set picker, "Save to set" from anywhere, and the undo popup.
-import { h, toast, modal, promptDialog } from './util.js?v=d0af18eb';
-import { db, save, isSaved, toggleSaved, setIdsOf, setSavedSets, createTossupSet, getTossupSet } from './store.js?v=d0af18eb';
+import { h, toast, modal, promptDialog } from './util.js?v=e6bb35b7';
+import { db, save, isSaved, toggleSaved, setIdsOf, setSavedSets, createTossupSet, getTossupSet } from './store.js?v=e6bb35b7';
 
 // Checkbox list of tossup sets with a "new set" button. Resolves to chosen ids, or null if cancelled.
 export function pickSets(title, selectedIds = [], okLabel = 'Save') {
