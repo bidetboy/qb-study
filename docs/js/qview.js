@@ -1,8 +1,21 @@
 // Shared rendering for API questions: cards, metadata, stats, and actions.
-import { h, esc, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=e6bb35b7';
-import { api } from './api.js?v=e6bb35b7';
-import { isSaved, toggleSaved } from './store.js?v=e6bb35b7';
-import { saveToSetButton } from './sets.js?v=e6bb35b7';
+import { h, esc, sanitizeHtml, toast, DIFFICULTIES } from './util.js?v=1e46a600';
+import { api } from './api.js?v=1e46a600';
+import { isSaved, toggleSaved } from './store.js?v=1e46a600';
+import { saveToSetButton } from './sets.js?v=1e46a600';
+
+// QB Reader uses difficulty 0 for sets nobody has rated.
+const difficultyLabel = (q) => (q.difficulty == null ? null
+  : q.difficulty === 0 ? 'Difficulty unrated'
+  : `Diff ${q.difficulty}${DIFFICULTIES[q.difficulty] ? ` (${DIFFICULTIES[q.difficulty]})` : ''}`);
+
+// What a question's card may show before it's answered: nothing that gives the answer away.
+export function liveMeta(q, showCategory) {
+  return [
+    showCategory ? [q.category, q.subcategory].filter(Boolean).join(' / ') : null,
+    difficultyLabel(q),
+  ].filter(Boolean).join(' · ');
+}
 
 export function qMeta(q) {
   const bits = [
@@ -10,7 +23,7 @@ export function qMeta(q) {
     q.packet?.number != null ? `Packet ${q.packet.number}` : null,
     q.number != null ? `#${q.number}` : null,
     [q.category, q.subcategory, q.alternate_subcategory].filter(Boolean).join(' / '),
-    q.difficulty != null ? `Diff ${q.difficulty}${DIFFICULTIES[q.difficulty] ? ` (${DIFFICULTIES[q.difficulty]})` : ''}` : null,
+    difficultyLabel(q),
   ];
   return bits.filter(Boolean).join(' · ');
 }

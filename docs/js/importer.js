@@ -1,10 +1,10 @@
 // Import screen: make cloze notes from a text file or pasted text, split by a separator you choose.
-import { h, toast, debounce } from './util.js?v=e6bb35b7';
-import { db, save, createDeck, getDeck, getFolder, notesInDeck, addNotes } from './store.js?v=e6bb35b7';
-import { renderCloze, clozeNumbers, clozeAnswers } from './cloze.js?v=e6bb35b7';
-import { deckPicker, deckNames } from './convert.js?v=e6bb35b7';
-import { folderField, folderLabel } from './folders.js?v=e6bb35b7';
-import { parseNotes, dupKey } from './delimited.js?v=e6bb35b7';
+import { h, toast, debounce } from './util.js?v=1e46a600';
+import { db, save, createDeck, getDeck, getFolder, notesInDeck, addNotes } from './store.js?v=1e46a600';
+import { renderCloze, clozeNumbers, clozeAnswers } from './cloze.js?v=1e46a600';
+import { deckPicker, deckNames } from './convert.js?v=1e46a600';
+import { folderField, folderLabel } from './folders.js?v=1e46a600';
+import { parseNotes, dupKey } from './delimited.js?v=1e46a600';
 
 const QUOTES = 'Text inside "double quotes" stays together.';
 const SEPS = [

@@ -1,12 +1,12 @@
 // QB Reader-style practice: word-by-word tossups with buzzing, and bonuses part by part.
-import { h, sanitizeHtml, toast, shuffle } from './util.js?v=e6bb35b7';
-import { api, filterParams } from './api.js?v=e6bb35b7';
-import { db, save, addHistory, toggleSaved, getTossupSet, tossupsInSet } from './store.js?v=e6bb35b7';
-import { saveToSetButton, saveToSet } from './sets.js?v=e6bb35b7';
-import { checkAnswer } from './judge.js?v=e6bb35b7';
-import { qMeta, statsBlock, saveButton, wordHtml } from './qview.js?v=e6bb35b7';
-import { openConverter } from './convert.js?v=e6bb35b7';
-import { filterPanel, filterSummary } from './filters.js?v=e6bb35b7';
+import { h, sanitizeHtml, toast, shuffle } from './util.js?v=1e46a600';
+import { api, filterParams } from './api.js?v=1e46a600';
+import { db, save, addHistory, toggleSaved, getTossupSet, tossupsInSet } from './store.js?v=1e46a600';
+import { saveToSetButton, saveToSet } from './sets.js?v=1e46a600';
+import { checkAnswer } from './judge.js?v=1e46a600';
+import { qMeta, liveMeta, statsBlock, saveButton, wordHtml } from './qview.js?v=1e46a600';
+import { openConverter } from './convert.js?v=1e46a600';
+import { filterPanel, filterSummary } from './filters.js?v=1e46a600';
 
 const R = {
   type: 'tossup',
@@ -284,7 +284,7 @@ function paintTossup(stage) {
   const q = R.q;
   const p = R.phase;
   const meta = h('div', { class: 'q-meta' },
-    p === 'answered' ? qMeta(q) : (db.settings.showCategory ? [q.category, q.subcategory].filter(Boolean).join(' / ') : ''));
+    p === 'answered' ? qMeta(q) : liveMeta(q, db.settings.showCategory));
   const text = h('div', { class: 'q-text reading', html: wordsHtml(p === 'answered' ? R.words.length : R.idx, p === 'answered' ? R.buzzIdx : (p === 'buzzed' ? R.idx : null)) });
   els.text = ['reading', 'paused'].includes(p) ? text : null;
   stage.append(meta, text);
@@ -333,7 +333,7 @@ function paintBonus(stage) {
   const q = R.q;
   const done = R.phase === 'answered';
   stage.append(
-    h('div', { class: 'q-meta' }, done ? qMeta(q) : (db.settings.showCategory ? [q.category, q.subcategory].filter(Boolean).join(' / ') : '')),
+    h('div', { class: 'q-meta' }, done ? qMeta(q) : liveMeta(q, db.settings.showCategory)),
     h('div', { class: 'q-text', html: sanitizeHtml(q.leadin) }));
   const results = done ? R.entry.parts : R.results;
   (q.parts || []).forEach((part, i) => {

@@ -1,5 +1,5 @@
 // Entry point: router + deck management, card editor, and study (review) screen.
-import { h, $, $$, esc, toast, confirmDialog, promptDialog, download, fmtDate, modal, menuButton, folderIcon } from './util.js?v=e6bb35b7';
+import { h, $, $$, esc, toast, confirmDialog, promptDialog, download, fmtDate, modal, menuButton, folderIcon } from './util.js?v=1e46a600';
 import {
   db, loadDb, save, flush, replaceDb, createDeck, getDeck, deleteDeck, addNote, updateNote, getNote,
   deckIdsOf, notesInDeck, addNotesToDecks, removeNoteFromDeck, resetDeckProgress, extendNewToday,
@@ -7,20 +7,20 @@ import {
   deleteFolder, moveNotesToFolder, notesInFolder, parseScope, scopeString,
   deckCounts, nextCard, nextDueTime, gradeCard, undoGrade, reviewsToday, storageMode,
   resetDb, refreshFromCloud, hasUnsaved,
-} from './store.js?v=e6bb35b7';
+} from './store.js?v=1e46a600';
 import {
   authEnabled, currentUser, signIn, signUp, signOut, usernameOf, changePassword,
   generateRecoveryCode, setRecoveryCode, hasRecoveryCode, resetPassword,
-} from './auth.js?v=e6bb35b7';
-import { renderCloze, stripCloze, clozeNumbers, clozeAnswers, wrapSelection, clozeKeyHandler } from './cloze.js?v=e6bb35b7';
-import { pickFolder, folderField, folderLabel } from './folders.js?v=e6bb35b7';
-import { previewLabels, fmtSpan } from './srs.js?v=e6bb35b7';
-import { deckPicker, pickDecks, deckNames } from './convert.js?v=e6bb35b7';
-import { renderReader } from './reader.js?v=e6bb35b7';
-import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=e6bb35b7';
-import { renderPlay } from './multiplayer.js?v=e6bb35b7';
-import { renderImport } from './importer.js?v=e6bb35b7';
-import { initThemeToggle } from './theme.js?v=e6bb35b7';
+} from './auth.js?v=1e46a600';
+import { renderCloze, stripCloze, clozeNumbers, clozeAnswers, wrapSelection, clozeKeyHandler } from './cloze.js?v=1e46a600';
+import { pickFolder, folderField, folderLabel } from './folders.js?v=1e46a600';
+import { previewLabels, fmtSpan } from './srs.js?v=1e46a600';
+import { deckPicker, pickDecks, deckNames } from './convert.js?v=1e46a600';
+import { renderReader } from './reader.js?v=1e46a600';
+import { renderSearch, renderPackets, renderFrequency, renderSaved, renderStats } from './browse.js?v=1e46a600';
+import { renderPlay } from './multiplayer.js?v=1e46a600';
+import { renderImport } from './importer.js?v=1e46a600';
+import { initThemeToggle } from './theme.js?v=1e46a600';
 
 const main = $('#main');
 initThemeToggle($('#theme-toggle'));
